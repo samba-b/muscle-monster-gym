@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Muscle Monster Gym — Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">MUSCLE<br>MONSTER</div>
+    <div class="login-sub">Gym Management System</div>
+    <div>
+      <div class="login-label">Branch</div>
+      <div class="branch-select">
+        <button class="branch-btn active" onclick="selectBranch('Virudu Nagar', this)">Virudu Nagar</button>
+        <button class="branch-btn" onclick="selectBranch('Sattur', this)">Sattur</button>
+      </div>
+    </div>
+    <label class="login-label">Username</label>
+    <input class="login-input" id="l-user" type="text" placeholder="admin" onkeydown="if(event.key==='Enter')doLogin()">
+    <label class="login-label">Password</label>
+    <input class="login-input" id="l-pass" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="login-btn" onclick="doLogin()">Sign In</button>
+    <div class="login-err" id="l-err"></div>
+    <div style="margin-top:20px;font-size:11px;color:var(--text3)">Demo: admin / admin123 &nbsp;|&nbsp; manager / manager456</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="s-name">MUSCLE<br>MONSTER</div>
+      <div class="s-branch" id="sb-branch">Branch</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">Overview</div>
+      <div class="nav-item active" data-page="dashboard" onclick="showPage('dashboard',this)"><span class="nav-icon">📊</span> Dashboard</div>
+      <div class="nav-section">Members</div>
+      <div class="nav-item" data-page="members" onclick="showPage('members',this)"><span class="nav-icon">👥</span> All Members</div>
+      <div class="nav-item" data-page="add-member" onclick="showPage('add-member',this)"><span class="nav-icon">➕</span> Add Member</div>
+      <div class="nav-item" data-page="fitness" onclick="showPage('fitness',this)"><span class="nav-icon">💪</span> Fitness Tests</div>
+      <div class="nav-section">Management</div>
+      <div class="nav-item" data-page="memberships" onclick="showPage('memberships',this)"><span class="nav-icon">🪪</span> Memberships</div>
+      <div class="nav-item" data-page="import-export" onclick="showPage('import-export',this)"><span class="nav-icon">📁</span> Import / Export</div>
+      <div class="nav-section">Communication</div>
+      <div class="nav-item" data-page="messaging" onclick="showPage('messaging',this)"><span class="nav-icon">💬</span> WhatsApp Blast</div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="admin-info">
+        <div class="admin-avatar" id="av-initials">A</div>
+        <div>
+          <div class="admin-name" id="av-name">Admin</div>
+          <div class="admin-role" id="av-role">Administrator</div>
+        </div>
+      </div>
+      <button class="logout-btn" onclick="doLogout()">Sign Out</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div>
+        <div class="topbar-title" id="page-title">Dashboard</div>
+        <div class="topbar-sub" id="page-sub">Welcome back</div>
+      </div>
+      <div class="topbar-actions" id="topbar-actions"></div>
+    </div>
+
+    <div class="content">
+      <!-- DASHBOARD -->
+      <div class="page active" id="page-dashboard">
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-label">Total Members</div><div class="stat-value" id="d-total">0</div><div class="stat-sub">Both branches</div></div>
+          <div class="stat-card orange"><div class="stat-label">Active</div><div class="stat-value" id="d-active">0</div><div class="stat-sub">Valid memberships</div></div>
+          <div class="stat-card green"><div class="stat-label">This Branch</div><div class="stat-value" id="d-branch">0</div><div class="stat-sub" id="d-branch-name">Current branch</div></div>
+          <div class="stat-card blue"><div class="stat-label">Expiring Soon</div><div class="stat-value" id="d-expiring">0</div><div class="stat-sub">Within 7 days</div></div>
+        </div>
+        <div class="chart-grid">
+          <div class="chart-card">
+            <div class="chart-title">Monthly Joinings</div>
+            <div class="bar-chart" id="monthly-bars"></div>
+            <div class="bar-labels" id="monthly-labels"></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">Branch Distribution</div>
+            <div class="donut-wrap">
+              <canvas id="donut-chart" width="100" height="100"></canvas>
+              <div class="donut-legend">
+                <div class="legend-item"><div class="legend-dot" style="background:var(--blue)"></div><span id="lg-vn">Virudu Nagar: 0</span></div>
+                <div class="legend-item"><div class="legend-dot" style="background:var(--purple)"></div><span id="lg-sa">Sattur: 0</span></div>
+                <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div><span id="lg-active">Active: 0</span></div>
+                <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div><span id="lg-exp">Expired: 0</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="chart-card" style="grid-column:1/-1">
+            <div class="chart-title">Recent Activity</div>
+            <div class="activity-list" id="activity-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MEMBERS LIST -->
+      <div class="page" id="page-members">
+        <div class="table-wrap">
+          <div class="table-header">
+            <div class="search-wrap"><input class="search-box" placeholder="Search members..." oninput="filterMembers(this.value)" id="member-search"></div>
+            <select style="width:auto" onchange="filterByBranch(this.value)">
+              <option value="">All Branches</option>
+              <option value="Virudu Nagar">Virudu Nagar</option>
+              <option value="Sattur">Sattur</option>
+            </select>
+            <select style="width:auto" onchange="filterByStatus(this.value)">
+              <option value="">All Status</option>
+              <option value="Active">Active</option>
+              <option value="Expired">Expired</option>
+              <option value="Pending">Pending</option>
+            </select>
+          </div>
+          <div style="overflow-x:auto">
+          <table>
+            <thead><tr>
+              <th>Member</th><th>Phone</th><th>Age/Gender</th><th>Branch</th>
+              <th>Membership</th><th>Joined</th><th>Status</th><th>Actions</th>
+            </tr></thead>
+            <tbody id="members-tbody"></tbody>
+          </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ADD MEMBER -->
+      <div class="page" id="page-add-member">
+        <div class="section-block">
+          <div class="tab-bar">
+            <div class="tab active" onclick="switchTab('basic',this)">Basic Info</div>
+            <div class="tab" onclick="switchTab('fitness',this)">Fitness Data</div>
+            <div class="tab" onclick="switchTab('medical',this)">Medical</div>
+          </div>
+          <div id="tab-basic" class="tab-content active">
+            <div class="form-grid">
+              <div class="section-title">Personal Information</div>
+              <div class="form-group"><label>Full Name *</label><input id="f-name" placeholder="John Doe" required></div>
+              <div class="form-group"><label>Phone Number * (unique)</label><input id="f-phone" placeholder="+91 XXXXX XXXXX" required></div>
+              <div class="form-group"><label>Age *</label><input id="f-age" type="number" placeholder="25"></div>
+              <div class="form-group"><label>Gender *</label><select id="f-gender"><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option></select></div>
+              <div class="form-group"><label>Email</label><input id="f-email" type="email" placeholder="john@example.com"></div>
+              <div class="form-group"><label>Branch *</label><select id="f-branch"><option value="">Select Branch</option><option>Virudu Nagar</option><option>Sattur</option></select></div>
+              <div class="form-group"><label>Goal</label><select id="f-goal"><option value="">Select Goal</option><option>Weight Loss</option><option>Muscle Gain</option><option>Endurance</option><option>General Fitness</option><option>Rehabilitation</option><option>Athletic Performance</option></select></div>
+              <div class="form-group"><label>Joining Date</label><input id="f-join" type="date"></div>
+              <div class="section-title">Membership</div>
+              <div class="form-group"><label>Membership ID</label><input id="f-mid" placeholder="Auto-generated" readonly style="color:var(--text3)"></div>
+              <div class="form-group"><label>Membership Type</label><select id="f-mtype"><option value="">Select</option><option>Monthly</option><option>Quarterly</option><option>Half-Yearly</option><option>Annual</option></select></div>
+              <div class="form-group"><label>Membership Status</label><select id="f-mstatus"><option>Active</option><option>Expired</option><option>Pending</option></select></div>
+              <div class="form-group"><label>Expiry Date</label><input id="f-expiry" type="date"></div>
+              <div class="form-group"><label>Fee Paid (₹)</label><input id="f-fee" type="number" placeholder="0"></div>
+              <div class="form-group"><label>Emergency Contact</label><input id="f-emergency" placeholder="Name & Phone"></div>
+            </div>
+          </div>
+          <div id="tab-fitness" class="tab-content">
+            <div class="form-grid">
+              <div class="section-title">Body Metrics</div>
+              <div class="form-group"><label>Height (cm)</label><input id="f-height" type="number" placeholder="170" oninput="calcBMI()"></div>
+              <div class="form-group"><label>Weight (kg)</label><input id="f-weight" type="number" placeholder="70" oninput="calcBMI()"></div>
+              <div class="form-group"><label>BMI (auto-calc)</label><input id="f-bmi" placeholder="--" readonly style="color:var(--accent)"></div>
+              <div class="form-group"><label>Body Fat %</label><input id="f-fat" type="number" placeholder="20"></div>
+              <div class="section-title">12-Minute Run Test</div>
+              <div class="form-group"><label>Before Heart Rate (bpm)</label><input id="f-hr-before" type="number" placeholder="72"></div>
+              <div class="form-group"><label>After Heart Rate (bpm)</label><input id="f-hr-after" type="number" placeholder="140"></div>
+              <div class="form-group"><label>Distance Ran (km)</label><input id="f-km" type="number" step="0.1" placeholder="1.5"></div>
+              <div class="section-title">Strength & Flexibility Tests</div>
+              <div class="form-group"><label>Push-up Count</label><input id="f-pushup" type="number" placeholder="20"></div>
+              <div class="form-group"><label>Squat Count</label><input id="f-squat" type="number" placeholder="30"></div>
+              <div class="form-group"><label>Sit-up Count</label><input id="f-situp" type="number" placeholder="25"></div>
+              <div class="form-group"><label>Flexibility (cm, sit-reach)</label><input id="f-flex" type="number" placeholder="15"></div>
+              <div class="form-group full"><label>Test Notes</label><textarea id="f-test-notes" placeholder="Additional test observations..."></textarea></div>
+            </div>
+          </div>
+          <div id="tab-medical" class="tab-content">
+            <div class="form-grid">
+              <div class="section-title">Medical Information</div>
+              <div class="form-group full"><label>Medical History</label><textarea id="f-medical" placeholder="List any medical conditions, surgeries, or health issues..."></textarea></div>
+              <div class="form-group full"><label>Medications</label><textarea id="f-meds" placeholder="Current medications if any..."></textarea></div>
+              <div class="form-group full"><label>Allergies</label><input id="f-allergies" placeholder="e.g. Latex, Nuts, etc."></div>
+              <div class="form-group"><label>Doctor Name</label><input id="f-doctor" placeholder="Dr. Name"></div>
+              <div class="form-group"><label>Doctor Contact</label><input id="f-doc-phone" placeholder="+91 XXXXX XXXXX"></div>
+              <div class="section-title">Trainer Notes & Report</div>
+              <div class="form-group full"><label>Trainer Report</label><textarea id="f-report" placeholder="Assessment, recommendations, and program notes..."></textarea></div>
+              <div class="form-group full"><label>Internal Notes</label><textarea id="f-notes" placeholder="Admin notes..."></textarea></div>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:24px;padding-top:20px;border-top:1px solid var(--border)">
+            <button class="btn btn-primary" onclick="saveMember()">💾 Save Member</button>
+            <button class="btn btn-secondary" onclick="clearForm()">✕ Clear</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- FITNESS TESTS -->
+      <div class="page" id="page-fitness">
+        <div class="table-wrap">
+          <div class="table-header">
+            <div class="search-wrap"><input class="search-box" placeholder="Search by name or phone..." oninput="filterFitness(this.value)"></div>
+          </div>
+          <div style="overflow-x:auto">
+          <table>
+            <thead><tr>
+              <th>Member</th><th>Height</th><th>Weight</th><th>BMI</th><th>Body Fat</th>
+              <th>HR Before</th><th>HR After</th><th>KM Ran</th><th>Push-ups</th><th>Squats</th><th>Sit-ups</th><th>Flexibility</th>
+            </tr></thead>
+            <tbody id="fitness-tbody"></tbody>
+          </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- MEMBERSHIPS -->
+      <div class="page" id="page-memberships">
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-label">Total Active</div><div class="stat-value" id="ms-active">0</div></div>
+          <div class="stat-card orange"><div class="stat-label">Expired</div><div class="stat-value" id="ms-expired">0</div></div>
+          <div class="stat-card blue"><div class="stat-label">Pending</div><div class="stat-value" id="ms-pending">0</div></div>
+          <div class="stat-card green"><div class="stat-label">Revenue (₹)</div><div class="stat-value" id="ms-revenue">0</div></div>
+        </div>
+        <div class="table-wrap">
+          <div class="table-header">
+            <span style="font-size:13px;color:var(--text2)">Membership Overview</span>
+          </div>
+          <div style="overflow-x:auto">
+          <table>
+            <thead><tr><th>Member</th><th>ID</th><th>Type</th><th>Joined</th><th>Expiry</th><th>Fee</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="membership-tbody"></tbody>
+          </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- IMPORT/EXPORT -->
+      <div class="page" id="page-import-export">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+          <div class="section-block">
+            <h3 style="color:var(--accent);font-size:12px;letter-spacing:2px;text-transform:uppercase;margin-bottom:16px">Import Members</h3>
+            <div class="import-zone" onclick="document.getElementById('csv-file').click()" id="drop-zone">
+              <div class="import-zone-icon">📥</div>
+              <div class="import-zone-text">Click to upload CSV / Excel file<br><span style="font-size:11px;color:var(--text3)">or drag and drop</span></div>
+              <input type="file" id="csv-file" accept=".csv" style="display:none" onchange="importCSV(this)">
+            </div>
+            <div style="margin-top:16px">
+              <button class="btn btn-secondary" style="width:100%" onclick="downloadTemplate()">📋 Download Sample Template</button>
+            </div>
+            <div id="import-result" style="margin-top:12px;font-size:12px;color:var(--green)"></div>
+          </div>
+          <div class="section-block">
+            <h3 style="color:var(--accent);font-size:12px;letter-spacing:2px;text-transform:uppercase;margin-bottom:16px">Export Data</h3>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <button class="btn btn-secondary" onclick="exportCSV('all')">📤 Export All Members (CSV)</button>
+              <button class="btn btn-secondary" onclick="exportCSV('vn')">📤 Export Virudu Nagar Members</button>
+              <button class="btn btn-secondary" onclick="exportCSV('sa')">📤 Export Sattur Members</button>
+              <button class="btn btn-secondary" onclick="exportCSV('active')">📤 Export Active Members</button>
+              <button class="btn btn-secondary" onclick="exportCSV('expired')">📤 Export Expired Members</button>
+            </div>
+            <div style="margin-top:20px;padding:14px;background:var(--bg3);border-radius:8px;font-size:12px;color:var(--text3)">
+              <b style="color:var(--text2)">Total members:</b> <span id="exp-count">0</span><br>
+              <b style="color:var(--text2)">Last export:</b> <span id="exp-date">Never</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- WHATSAPP MESSAGING -->
+      <div class="page" id="page-messaging">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+          <div>
+            <div class="section-block">
+              <h3 style="color:var(--accent);font-size:12px;letter-spacing:2px;text-transform:uppercase;margin-bottom:16px">Recipients</h3>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+                <button class="btn btn-sm btn-secondary" onclick="addGroup('all')">All Members</button>
+                <button class="btn btn-sm btn-secondary" onclick="addGroup('vn')">Virudu Nagar</button>
+                <button class="btn btn-sm btn-secondary" onclick="addGroup('sa')">Sattur</button>
+                <button class="btn btn-sm btn-secondary" onclick="addGroup('active')">Active Only</button>
+                <button class="btn btn-sm btn-secondary" onclick="addGroup('expired')">Expired</button>
+                <button class="btn btn-sm btn-secondary" onclick="addGroup('expiring')">Expiring Soon</button>
+              </div>
+              <div style="position:relative;margin-bottom:8px">
+                <input style="padding-left:36px" placeholder="Search & add individual..." oninput="searchRecipients(this.value)" id="recip-search">
+                <div id="recip-dropdown" style="position:absolute;top:100%;left:0;right:0;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;max-height:150px;overflow-y:auto;z-index:100;display:none"></div>
+              </div>
+              <div class="recipient-tags" id="recip-tags"></div>
+              <div style="margin-top:10px;font-size:12px;color:var(--text3)"><span id="recip-count">0</span> recipients selected</div>
+            </div>
+            <div class="section-block">
+              <h3 style="color:var(--accent);font-size:12px;letter-spacing:2px;text-transform:uppercase;margin-bottom:16px">Message</h3>
+              <div style="margin-bottom:12px">
+                <label style="font-size:11px;color:var(--text3);letter-spacing:1.5px;text-transform:uppercase;display:block;margin-bottom:6px">Template</label>
+                <select onchange="loadTemplate(this.value)">
+                  <option value="">Choose template...</option>
+                  <option value="renewal">Membership Renewal Reminder</option>
+                  <option value="welcome">Welcome New Member</option>
+                  <option value="offer">Special Offer</option>
+                  <option value="holiday">Holiday Notice</option>
+                  <option value="custom">Custom</option>
+                </select>
+              </div>
+              <textarea id="wa-msg" placeholder="Type your message here...&#10;&#10;Use {name} for member name&#10;Use {expiry} for expiry date" style="min-height:140px" oninput="updatePreview()"></textarea>
+              <div style="margin-top:8px;font-size:11px;color:var(--text3)"><span id="char-count">0</span> characters</div>
+              <div style="margin-top:16px;display:flex;gap:10px">
+                <button class="btn btn-green" onclick="sendWhatsApp()">📱 Open WhatsApp Blast</button>
+                <button class="btn btn-secondary" onclick="copyLinks()">📋 Copy All Links</button>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="section-block">
+              <h3 style="color:var(--accent);font-size:12px;letter-spacing:2px;text-transform:uppercase;margin-bottom:16px">Preview</h3>
+              <div class="wa-preview">
+                <div class="wa-bubble" id="wa-preview-text">Your message will appear here...</div>
+                <div class="wa-time">12:00 PM ✓✓</div>
+              </div>
+            </div>
+            <div class="section-block" style="margin-top:0">
+              <h3 style="color:var(--accent);font-size:12px;letter-spacing:2px;text-transform:uppercase;margin-bottom:16px">Quick Links</h3>
+              <div id="wa-links" style="display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto">
+                <div style="color:var(--text3);font-size:12px">Add recipients and compose a message to generate WhatsApp links.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- MEMBER VIEW MODAL -->
+<div class="modal-overlay" id="modal-view">
+  <div class="modal" style="max-width:900px">
+    <div class="modal-head">
+      <div class="modal-title">Member Profile</div>
+      <button class="modal-close" onclick="closeModal('modal-view')">✕</button>
+    </div>
+    <div class="modal-body" id="modal-view-body"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="editFromView()">✏️ Edit</button>
+      <button class="btn btn-green" onclick="waFromView()">💬 WhatsApp</button>
+      <button class="btn btn-danger" onclick="deleteFromView()">🗑 Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script defer src="app.js"></script>
+</body>
+</html>
